@@ -15,6 +15,7 @@ DScript is an open-source, object-oriented, JavaScript-like scripting language i
 | [Host-Objects](Host-Objects) | Exposing C# objects to scripts with `SetGlobal` |
 | [Modules](Modules) | `require`, `import`, `module`, `exports`, `__filename`, `__dirname` |
 | [Debugger](Debugger) | Step debugger and breakpoint API |
+| [Profiler](Profiler) | CPU profiling with V8-compatible `.cpuprofile` output |
 | [Bytecode](Bytecode) | Compiling, serialising, and reloading bytecode |
 
 ## Quick start

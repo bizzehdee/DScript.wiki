@@ -95,6 +95,10 @@ engine.Run(ScriptEngine.Compile(@"
 engine.DetachDebugger();
 ```
 
+## See also
+
+For performance measurement rather than step-by-step inspection, use the [Profiler](Profiler) — it attaches alongside the debugger and produces V8-compatible `.cpuprofile` files viewable in Chrome DevTools and VS Code.
+
 ## Language Server integration
 
 The `DScript.LanguageServer` project provides an LSP server that uses the same debugger infrastructure. It supports VS Code's Debug Adapter Protocol for interactive debugging inside an editor. See the `vscode-dscript/` extension for the client configuration.
