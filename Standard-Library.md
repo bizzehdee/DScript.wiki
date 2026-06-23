@@ -389,6 +389,66 @@ s.keys();   s.values();   s.entries();
 
 ---
 
+## WeakMap
+
+Object-keyed map that does not prevent garbage collection of its keys (in DScript, keys are always live — the weak semantics are preserved structurally).
+
+```js
+var wm = new WeakMap();
+var key = {};
+wm.set(key, "value");
+wm.get(key);     // "value"
+wm.has(key);     // true
+wm.delete(key);  // true
+```
+
+| Method | Description |
+|---|---|
+| `get(key)` | Returns the value for `key`, or `undefined` |
+| `set(key, val)` | Sets the value; returns the WeakMap |
+| `has(key)` | Returns `true` if `key` is present |
+| `delete(key)` | Removes the entry; returns `true` if found |
+
+---
+
+## WeakSet
+
+Object-keyed set that does not prevent garbage collection of its members.
+
+```js
+var ws = new WeakSet();
+var obj = {};
+ws.add(obj);
+ws.has(obj);     // true
+ws.delete(obj);  // true
+ws.has(obj);     // false
+```
+
+| Method | Description |
+|---|---|
+| `add(obj)` | Adds the object; returns the WeakSet |
+| `has(obj)` | Returns `true` if `obj` is a member |
+| `delete(obj)` | Removes the member; returns `true` if found |
+
+---
+
+## WeakRef
+
+Holds a weak reference to an object. In DScript's GC-less engine, `deref()` always returns the original target.
+
+```js
+var target = { x: 1 };
+var ref = new WeakRef(target);
+ref.deref();        // the original target object
+ref.deref().x;      // 1
+```
+
+| Method | Description |
+|---|---|
+| `deref()` | Returns the referenced object (always live in DScript) |
+
+---
+
 ## Date
 
 ```js
