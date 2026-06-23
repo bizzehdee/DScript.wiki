@@ -31,7 +31,7 @@ const PI = 3.14;  // block-scoped, immutable binding
 | Category | Operators |
 |---|---|
 | Arithmetic | `+` `-` `*` `/` `%` `++` `--` (prefix and postfix), unary `+` `-` |
-| Assignment | `=` `+=` `-=` `*=` `/=` `%=` `&=` `\|=` `^=` `<<=` `>>=` `>>>=` |
+| Assignment | `=` `+=` `-=` `*=` `/=` `%=` `&=` `\|=` `^=` `<<=` `>>=` `>>>=` `&&=` `\|\|=` `??=` |
 | Comparison | `<` `>` `<=` `>=` `==` `!=` `===` `!==` |
 | Logical | `&&` `\|\|` `!` |
 | Bitwise | `&` `\|` `^` `~` `<<` `>>` `>>>` |
@@ -208,6 +208,20 @@ var obj = { a: { b: 42 } };
 obj?.a?.b;                  // 42
 obj?.z?.w;                  // undefined (no throw)
 obj?.fn?.(1, 2);            // undefined if fn absent
+```
+
+## Logical assignment operators (ES2021)
+
+Short-circuit compound assignments — the RHS is only evaluated when needed.
+
+```js
+a &&= b   // assign b to a only if a is truthy  (a && (a = b))
+a ||= b   // assign b to a only if a is falsy   (a || (a = b))
+a ??= b   // assign b to a only if a is null or undefined
+
+// All three also work on property and index targets:
+obj.x &&= computeNewValue();
+arr[i] ??= defaultValue;
 ```
 
 ## Control flow
