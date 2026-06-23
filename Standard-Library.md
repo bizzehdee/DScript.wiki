@@ -284,6 +284,77 @@ Reflect.isExtensible(obj);  // true (DScript objects are always extensible)
 
 ---
 
+## Intl (ES2020+)
+
+Built into the engine (no `DScript.Extras` required). Backed by .NET globalization APIs.
+
+### Intl.getCanonicalLocales(locales)
+
+Normalizes one or more BCP 47 locale tags and returns an array of canonical forms.
+
+```js
+Intl.getCanonicalLocales('en-US');   // ["en-US"]
+Intl.getCanonicalLocales(['en-gb', 'FR']); // ["en-GB", "fr"]
+```
+
+### Intl.Collator(locale?, opts?)
+
+Locale-aware string comparison. `compare(a, b)` returns a negative, zero, or positive integer.
+
+```js
+var c = new Intl.Collator('sv');
+['ö', 'a', 'z'].sort(c.compare);   // locale-aware sort
+
+c.resolvedOptions();  // { locale: "sv", usage: "sort", sensitivity: "variant" }
+```
+
+### Intl.NumberFormat(locale?, opts?)
+
+Formats a number for a locale. Options: `style` ("decimal" | "percent" | "currency"), `currency`, `minimumFractionDigits`, `maximumFractionDigits`.
+
+```js
+var nf = new Intl.NumberFormat('en-US', { style: 'decimal', minimumFractionDigits: 2 });
+nf.format(1234.5);         // locale-formatted string
+nf.formatToParts(1234.5);  // array of { type, value } parts
+nf.resolvedOptions();      // { locale, style, minimumFractionDigits, maximumFractionDigits }
+```
+
+### Intl.DateTimeFormat(locale?, opts?)
+
+Formats a Unix timestamp (milliseconds) for a locale. Options: `dateStyle` ("short" | "medium" | "long" | "full").
+
+```js
+var dtf = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' });
+dtf.format(0);         // "January 1, 1970"
+dtf.formatToParts(0);  // array of { type, value } parts
+dtf.resolvedOptions(); // { locale, dateStyle }
+```
+
+### Intl.DisplayNames(locale, { type })
+
+Returns display names for language codes, region codes, scripts, or currency codes. `type`: "language" | "region" | "script" | "currency".
+
+```js
+var dn = new Intl.DisplayNames('en', { type: 'language' });
+dn.of('fr');   // "French"
+
+var regions = new Intl.DisplayNames('en', { type: 'region' });
+regions.of('US');  // "United States"
+```
+
+### Intl.PluralRules(locale?, opts?)
+
+Returns the plural category for a number: "zero", "one", "two", "few", "many", or "other".
+
+```js
+var pr = new Intl.PluralRules('en-US');
+pr.select(1);    // "one"
+pr.select(2);    // "other"
+pr.resolvedOptions();  // { locale, type: "cardinal" }
+```
+
+---
+
 ## console
 
 ```js
