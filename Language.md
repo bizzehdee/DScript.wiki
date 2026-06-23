@@ -464,18 +464,52 @@ Promise.any([p1, p2]);
 ## Regular expressions
 
 ```js
-/pattern/flags         // literal
-new RegExp("pattern", "flags")  // constructor
+/pattern/flags                    // literal
+new RegExp("pattern", "flags")    // constructor
 
-/hello/i.test("Hello World");   // true
-/(\d+)/.exec("abc123");         // ["123", "123"]
+/hello/i.test("Hello World");     // true
+/(\d+)/.exec("abc123");           // ["123", "123", index: 3, input: "abc123", groups: undefined]
 
 var s = "hello world";
-s.match(/\w+/g);       // ["hello", "world"]
-s.replace(/o/g, "0");  // "hell0 w0rld"
+s.match(/\w+/g);                  // ["hello", "world"]
+s.replace(/o/g, "0");             // "hell0 w0rld"
 ```
 
-Supported flags: `g` (global), `i` (ignoreCase), `m` (multiline).
+Supported flags: `g` (global), `i` (ignoreCase), `m` (multiline), `s` (dotAll — `.` matches `\n`); `u`, `d`, `v`, `y` accepted and stored.
+
+### Named capture groups (ES2018)
+
+```js
+var re = new RegExp("(?<year>\\d{4})-(?<month>\\d{2})");
+var m = re.exec("2024-01");
+m.groups.year;   // "2024"
+m.groups.month;  // "01"
+```
+
+### Lookahead and lookbehind (ES2018)
+
+```js
+new RegExp("foo(?=bar)").exec("foobar")[0];   // "foo"  (positive lookahead)
+new RegExp("foo(?!bar)").exec("foobaz")[0];   // "foo"  (negative lookahead)
+new RegExp("(?<=foo)bar").exec("foobar")[0];  // "bar"  (positive lookbehind)
+new RegExp("(?<!foo)bar").exec("bazbar")[0];  // "bar"  (negative lookbehind)
+```
+
+### String.prototype.matchAll (ES2020)
+
+Returns an array of all matches. The RegExp argument must have the `g` flag when it is a RegExp object.
+
+```js
+var re = new RegExp("\\d+", "g");
+var matches = "a1b2c3".matchAll(re);  // 3 match objects
+matches[0].index;   // 1
+matches[0].input;   // "a1b2c3"
+matches[0][0];      // "1"
+
+// Named groups per match
+var re2 = new RegExp("(?<n>\\d+)", "g");
+"a1b2".matchAll(re2)[1].groups.n;  // "2"
+```
 
 ## BigInt (ES2020)
 
