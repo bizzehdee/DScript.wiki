@@ -50,6 +50,68 @@ Promise.any([Promise.reject("a"), Promise.reject("b")])
 
 ---
 
+## Symbol
+
+Built into the engine (no `DScript.Extras` required).
+
+```js
+// Create a symbol (each call returns a unique value)
+var s = Symbol();           // anonymous symbol
+var s2 = Symbol('label');  // symbol with description
+
+// Symbols are unique even with the same description
+Symbol('x') === Symbol('x')  // false
+
+// typeof
+typeof Symbol()   // "symbol"
+
+// Global symbol registry
+var s1 = Symbol.for('app.id');  // creates or retrieves from registry
+var s2 = Symbol.for('app.id');  // same symbol
+s1 === s2                        // true
+Symbol.keyFor(s1)                // "app.id"
+Symbol.keyFor(Symbol('x'))       // undefined (not in registry)
+
+// Symbol as a property key
+var id = Symbol('id');
+var obj = {};
+obj[id] = 42;
+obj[id];   // 42
+
+// Well-known symbols
+Symbol.iterator      // used by for...of — define [Symbol.iterator]() to make objects iterable
+Symbol.hasInstance   // customise instanceof
+Symbol.toPrimitive   // customise type coercion
+Symbol.toStringTag   // customise Object.prototype.toString tag
+```
+
+### Symbol.iterator example
+
+```js
+var range = {};
+range[Symbol.iterator] = function() {
+    var i = 0;
+    return {
+        next: function() {
+            if (i < 3) return { value: i++, done: false };
+            return { value: undefined, done: true };
+        }
+    };
+};
+for (var x of range) { /* x = 0, 1, 2 */ }
+```
+
+### Symbol.hasInstance example
+
+```js
+var Even = {};
+Even[Symbol.hasInstance] = function(n) { return n % 2 === 0; };
+4 instanceof Even   // true
+3 instanceof Even   // false
+```
+
+---
+
 ## Global functions
 
 | Function | Description |

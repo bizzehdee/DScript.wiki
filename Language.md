@@ -33,6 +33,7 @@ globalThis.y = 2;   // same as var y = 2 at the top level
 | Object | `{ key: value }` |
 | Array | `[1, 2, 3]` |
 | Function | `function f() {}`, `x => x` |
+| Symbol | `Symbol()`, `Symbol('label')`, `Symbol.for('key')` |
 
 ### Numeric separators (ES2021)
 
@@ -381,8 +382,10 @@ typeof null;        // "object"
 typeof {};          // "object"
 typeof [];          // "object"
 typeof function(){}; // "function"
+typeof Symbol();    // "symbol"
 
 [] instanceof Array;  // true
+// instanceof can be customised via Symbol.hasInstance
 ```
 
 ## in and delete
