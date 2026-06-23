@@ -454,6 +454,38 @@ gen.next();  // { value: undefined, done: true }
 
 Generators that contain no `try`/`catch` use a stackless state-machine path.
 
+## Async generators (ES2018)
+
+`async function*` combines generators and async functions. Each `.next()` call returns a Promise that resolves to `{value, done}`:
+
+```js
+async function* paginate(ids) {
+    for (var id of ids) {
+        var page = await loadPage(id);
+        yield page;
+    }
+}
+
+var gen = paginate([1, 2, 3]);
+gen.next().then(result => console.log(result.value, result.done));
+```
+
+Async generator objects also implement `[Symbol.asyncIterator]` (returning `this`), so they can be consumed with `for await...of`.
+
+## `for await...of` (ES2018)
+
+Iterate over an async iterable inside an `async function`:
+
+```js
+async function processAll(ids) {
+    for await (var page of paginate(ids)) {
+        console.log(page);
+    }
+}
+```
+
+`for await...of` also accepts plain arrays and synchronous iterables (falls back to `Symbol.iterator`). It must appear inside an `async function` or at the top level of a module (where top-level `await` is detected automatically).
+
 ## Async / await
 
 ```js
