@@ -12,6 +12,14 @@ const PI = 3.14;  // block-scoped, immutable binding
 
 `let` and `const` obey block scoping — they are not visible outside the `{}` block they are declared in.
 
+`globalThis` refers to the global scope object from any context:
+
+```js
+var x = 1;
+globalThis.x;       // 1
+globalThis.y = 2;   // same as var y = 2 at the top level
+```
+
 ## Types
 
 | Type | Example literals |
