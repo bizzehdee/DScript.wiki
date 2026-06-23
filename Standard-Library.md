@@ -525,16 +525,43 @@ Array.of(1, 2, 3)      // [1,2,3]
 ```js
 var obj = { a: 1, b: 2, c: 3 };
 
+// Enumeration (respects enumerable descriptor)
 Object.keys(obj)              // ["a","b","c"]
 Object.values(obj)            // [1,2,3]
 Object.entries(obj)           // [["a",1],["b",2],["c",3]]
 Object.fromEntries([["a",1]]) // { a: 1 }
-Object.assign({}, obj, { d: 4 })  // shallow merge
-Object.create(proto)          // new object with prototype
-Object.freeze(obj)            // prevent all modification
-Object.isFrozen(obj)          // true/false
-Object.seal(obj)              // prevent add/delete but allow modification
-Object.isSealed(obj)          // true/false
+Object.getOwnPropertyNames(obj)  // all own keys regardless of enumerable
+
+// Composition / prototype
+Object.assign({}, obj, { d: 4 })    // shallow merge
+Object.create(proto)                 // new object with prototype
+Object.getPrototypeOf(obj)           // the prototype object or undefined
+Object.setPrototypeOf(obj, proto)    // replace prototype chain
+
+// Property descriptors (ES5)
+Object.defineProperty(obj, 'x', {
+    value: 1, writable: false, enumerable: true, configurable: false
+});
+Object.defineProperty(obj, 'y', {
+    get() { return this._y; },
+    set(v) { this._y = v; }
+});
+Object.defineProperties(obj, {
+    a: { value: 1, writable: true },
+    b: { value: 2, enumerable: false }
+});
+Object.getOwnPropertyDescriptor(obj, 'x')  // { value:1, writable:false, … }
+Object.getOwnPropertyDescriptors(obj)       // map of all own descriptors
+
+// Integrity
+Object.freeze(obj)              // prevent all mutation and extension
+Object.isFrozen(obj)            // true/false
+Object.seal(obj)                // prevent add/delete but allow value writes
+Object.isSealed(obj)            // true/false
+Object.preventExtensions(obj)   // prevent new properties
+Object.isExtensible(obj)        // true/false
+
+// Identity / misc
 Object.hasOwn(obj, "a")       // true (ES2022)
 Object.is(NaN, NaN)           // true (handles NaN and -0 correctly)
 Object.groupBy(arr, fn)       // group array items into an object by key

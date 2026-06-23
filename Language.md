@@ -87,6 +87,20 @@ var obj = { x: 1, y: 2 };
 var name = "bob";
 var record = { name, score: 100 };  // { name: "bob", score: 100 }
 
+// Method shorthand
+var calc = {
+    add(a, b) { return a + b; }
+};
+
+// Getter / setter (ES5 accessor syntax)
+var counter = {
+    _n: 0,
+    get value() { return this._n; },
+    set value(v) { this._n = v; }
+};
+counter.value = 10;
+counter.value;  // 10
+
 // Computed key
 var key = "color";
 var car = { [key]: "red" };   // { color: "red" }
@@ -193,10 +207,13 @@ class Shape {
 class Circle extends Shape {
     constructor(color, r) {
         super(color);
-        this.radius = r;
+        this._radius = r;
     }
+    // Getter / setter (ES5 accessor syntax in class bodies)
+    get radius() { return this._radius; }
+    set radius(v) { this._radius = v > 0 ? v : 0; }
     area() {
-        return Math.PI * this.radius * this.radius;
+        return Math.PI * this._radius * this._radius;
     }
 }
 ```
