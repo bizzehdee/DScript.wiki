@@ -112,6 +112,50 @@ Even[Symbol.hasInstance] = function(n) { return n % 2 === 0; };
 
 ---
 
+## BigInt
+
+Built into the engine (no `DScript.Extras` required).
+
+`BigInt(value)` is a factory function — do **not** use `new BigInt()` (throws `TypeError`).
+
+```js
+// Literal syntax (suffix n)
+var a = 42n;
+var b = 0xDEADBEEFn;
+
+// Factory — converts number, string, or boolean
+BigInt(42);        // 42n
+BigInt("12345");   // 12345n
+BigInt(true);      // 1n
+BigInt(false);     // 0n
+BigInt(42n);       // 42n  (identity)
+
+// Arithmetic — both operands must be BigInt
+10n + 20n          // 30n
+100n / 3n          // 33n  (truncated)
+100n % 7n          // 2n
+-42n               // negation
+
+// Bitwise
+0b1100n & 0b1010n  // 8n
+0b1100n | 0b1010n  // 14n
+0b1100n ^ 0b1010n  // 6n
+~5n                // -6n
+
+// Comparison
+10n < 20n          // true
+42n === 42n        // true
+
+// typeof
+typeof 42n         // "bigint"
+```
+
+**Restrictions:**
+- Mixing BigInt with regular numbers throws `TypeError`: `1n + 1` → error
+- BigInt literals cannot have a decimal point or exponent: `1.5n` is a syntax error
+
+---
+
 ## Global functions
 
 | Function | Description |

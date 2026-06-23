@@ -34,6 +34,7 @@ globalThis.y = 2;   // same as var y = 2 at the top level
 | Array | `[1, 2, 3]` |
 | Function | `function f() {}`, `x => x` |
 | Symbol | `Symbol()`, `Symbol('label')`, `Symbol.for('key')` |
+| BigInt | `0n`, `42n`, `0xFFn`, `0b1010n`, `0o77n` |
 
 ### Numeric separators (ES2021)
 
@@ -459,6 +460,50 @@ s.replace(/o/g, "0");  // "hell0 w0rld"
 
 Supported flags: `g` (global), `i` (ignoreCase), `m` (multiline).
 
+## BigInt (ES2020)
+
+`BigInt` is an arbitrary-precision integer type. BigInt literals end with the `n` suffix:
+
+```js
+var a = 42n;
+var b = 0xFFFFFFFFFFFFFFFFn;  // hex BigInt
+var c = 0b1010n;               // binary BigInt
+var d = 0o77n;                 // octal BigInt
+```
+
+Arithmetic, comparison, and bitwise operators all work between two BigInt values:
+
+```js
+var x = 10n + 20n;   // 30n
+var y = 100n / 3n;   // 33n  (truncated, not rounded)
+var z = 5n ** 10n;   // only if exponentiation operator is supported
+var w = 7n % 3n;     // 1n
+
+10n < 20n;           // true
+10n === 10n;         // true
+~5n;                 // -6n  (BigInt two's-complement)
+```
+
+**Mixed-type arithmetic is forbidden** and throws a `TypeError`:
+
+```js
+1n + 1;   // TypeError: Cannot mix BigInt and other types
+```
+
+Use the `BigInt()` factory (not `new BigInt()`) to convert other types:
+
+```js
+BigInt(42);        // 42n
+BigInt("12345");   // 12345n
+BigInt(42n);       // 42n  (identity)
+```
+
+`typeof` returns `"bigint"`:
+
+```js
+typeof 42n;   // "bigint"
+```
+
 ## typeof and instanceof
 
 ```js
@@ -471,6 +516,7 @@ typeof {};          // "object"
 typeof [];          // "object"
 typeof function(){}; // "function"
 typeof Symbol();    // "symbol"
+typeof 42n;         // "bigint"
 
 [] instanceof Array;  // true
 // instanceof can be customised via Symbol.hasInstance
