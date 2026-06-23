@@ -12,6 +12,44 @@ See [Permissions](Permissions) for the full list of flags.
 
 ---
 
+## Promise
+
+Built into the engine (no `DScript.Extras` required).
+
+```js
+// Constructor
+var p = new Promise(function(resolve, reject) {
+    resolve(42);          // or reject("reason")
+});
+
+// Static factory methods
+Promise.resolve(42)       // already-fulfilled Promise
+Promise.reject("oops")    // already-rejected Promise
+
+Promise.all([p1, p2])     // resolves when all resolve; rejects on first rejection
+Promise.allSettled([p1, p2]) // always resolves with [{status, value/reason}, …]
+Promise.race([p1, p2])    // settles with whichever input settles first
+Promise.any([p1, p2])     // resolves with first fulfillment; rejects (AggregateError) if all reject
+
+// Instance methods
+p.then(function(v)  { /* fulfilled */ })
+ .catch(function(e) { /* rejected  */ })
+ .finally(function() { /* runs on both paths; propagates original value/reason */ });
+```
+
+`Promise.any` rejects with an `AggregateError` object when all inputs reject:
+
+```js
+Promise.any([Promise.reject("a"), Promise.reject("b")])
+    .catch(function(e) {
+        e.name;            // "AggregateError"
+        e.message;         // "All promises were rejected"
+        e.errors;          // ["a", "b"]
+    });
+```
+
+---
+
 ## Global functions
 
 | Function | Description |
