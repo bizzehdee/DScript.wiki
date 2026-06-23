@@ -32,11 +32,11 @@ namespace DScript.Profiler;
 public interface IProfiler
 {
     void Enter(string functionName, string url, int lineNumber, int columnNumber);
-    void Exit();
+    void Leave();
 }
 ```
 
-`Enter` is called synchronously before each function body executes; `Exit` is called after it returns (including on exception). Every `Enter` is paired with exactly one `Exit`.
+`Enter` is called synchronously before each function body executes; `Leave` is called after it returns (including on exception). Every `Enter` is paired with exactly one `Leave`.
 
 Implement this interface directly if you need custom profiling output (e.g. writing to a database, emitting OpenTelemetry spans, or feeding a real-time dashboard).
 
@@ -119,7 +119,7 @@ class OtelProfiler : IProfiler
         _spans.Push(span);
     }
 
-    public void Exit()
+    public void Leave()
     {
         if (_spans.TryPop(out var span))
             span.End();
