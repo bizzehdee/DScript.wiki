@@ -1,24 +1,23 @@
 # REPL
 
-The `DScript.Repl` project is an interactive read-eval-print loop backed by a persistent `ScriptEngine`. Variables, functions, and classes you declare in one line are available in all subsequent lines.
+The `dscript repl` command starts an interactive read-eval-print loop backed by a persistent `ScriptEngine`. Variables, functions, and classes you declare in one line are available in all subsequent lines.
 
 ## Running
 
 ```
-dotnet run --project DScript.Repl
+dscript repl
 ```
 
-Or build and run the binary directly:
+Or via `dotnet run`:
 
 ```
-dotnet build DScript.Repl --configuration Release
-./DScript.Repl/bin/Release/net10.0/DScript.Repl
+dotnet run --project DScript.Cli -- repl
 ```
 
 ## Session example
 
 ```
-DScript REPL  (type .exit to quit, .help for commands)
+DScript 0.1.0 REPL  (type .exit to quit, .help for commands)
 
 > var x = 10
 > x + 5
@@ -50,9 +49,9 @@ This means you can omit the trailing semicolon when typing expressions you want 
 | `.exit` or `.quit` | End the session |
 | Ctrl-C or Ctrl-D | End the session (EOF) |
 
-## Built-in functions
+## Standard library
 
-The REPL registers a `print(arg)` global in addition to any standard library. It converts the argument to a display string using `GetParsableString()` — useful when the extras library is not loaded.
+The REPL loads `DScript.Extras` automatically, so `console.log`, `Math`, `JSON`, and all other standard-library globals are available immediately.
 
 ## Persistent state
 
@@ -76,22 +75,4 @@ Errors are caught and printed to `stderr` without ending the session:
 Error: 'undeclaredVariable' is not defined
 > 1 / 0
 Infinity
-```
-
-## Extending the REPL
-
-The REPL source (`DScript.Repl/Program.cs`) is intentionally minimal. To add the full DScript.Extras standard library, register it before the loop:
-
-```csharp
-using DScript.Extras;
-
-var engine = new ScriptEngine();
-new EngineFunctionLoader().RegisterFunctions(engine);
-// ... rest of REPL loop
-```
-
-To pre-load a script file, compile and run it on the engine before entering the loop:
-
-```csharp
-engine.Run(ScriptEngine.Compile(File.ReadAllText("prelude.ds")));
 ```
