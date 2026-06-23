@@ -785,6 +785,32 @@ re.multiline  // false
 
 ---
 
+## Error classes
+
+`Error`, `TypeError`, `RangeError`, `ReferenceError`, `SyntaxError`, `URIError`, `EvalError`, and `AggregateError` are all constructable. Each can be called with or without `new`.
+
+```js
+var e = new TypeError("bad type");
+e.name;       // "TypeError"
+e.message;    // "bad type"
+e.stack;      // "TypeError: bad type"
+
+e instanceof TypeError;  // true
+e instanceof Error;      // true
+
+// Subtype hierarchy
+new RangeError("x")     instanceof Error;  // true
+new ReferenceError("x") instanceof Error;  // true
+new SyntaxError("x")    instanceof Error;  // true
+
+// Error.cause (ES2022)
+var cause = new Error("root");
+var wrapped = new Error("outer", { cause: cause });
+wrapped.cause === cause;  // true
+```
+
+---
+
 ## Buffer
 
 Binary data backed by a `byte[]`.
