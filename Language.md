@@ -66,7 +66,7 @@ var octal     = 0o7_7;          // octal
 | Logical | `&&` `\|\|` `!` |
 | Bitwise | `&` `\|` `^` `~` `<<` `>>` `>>>` |
 | Nullish / optional | `??` `?.` |
-| Other | `?:` ternary, `typeof`, `instanceof`, `in`, `delete`, `new`, `...` spread |
+| Other | `?:` ternary, `typeof`, `void`, `instanceof`, `in`, `delete`, `new`, `...` spread, `,` comma |
 
 ## Template literals
 
@@ -272,22 +272,22 @@ class BankAccount {
     #balance = 0;          // private instance field with default
 
     constructor(initial) {
-        this["#balance"] = initial;
+        this.#balance = initial;
     }
 
     #validate(amount) {    // private method
-        return amount > 0 && amount <= this["#balance"];
+        return amount > 0 && amount <= this.#balance;
     }
 
     withdraw(amount) {
-        if (this["#validate"](amount)) {
-            this["#balance"] -= amount;
+        if (this.#validate(amount)) {
+            this.#balance -= amount;
             return true;
         }
         return false;
     }
 
-    get balance() { return this["#balance"]; }
+    get balance() { return this.#balance; }
 }
 
 var acct = new BankAccount(100);
@@ -300,8 +300,8 @@ Static private fields and methods are also supported:
 ```js
 class IdGen {
     static #next = 1;
-    static #inc() { return IdGen["#next"]++; }
-    static create() { return IdGen["#inc"](); }
+    static #inc() { return IdGen.#next++; }
+    static create() { return IdGen.#inc(); }
 }
 IdGen.create();  // 1
 IdGen.create();  // 2
