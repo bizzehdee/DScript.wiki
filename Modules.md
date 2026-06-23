@@ -87,6 +87,28 @@ var greet = require("greeter");
 greet("Alice");  // "Hello, Alice!"
 ```
 
+## Dynamic import() (ES2020)
+
+`import(specifier)` loads a module at runtime and returns a `Promise` that resolves with the module's exports. Unlike static `import` declarations, the specifier can be any expression.
+
+```js
+// Load by dynamic path
+var name = condition ? 'moduleA' : 'moduleB';
+import(name).then(function(m) {
+    m.doSomething();
+});
+
+// Await a dynamic import inside an async function
+async function load() {
+    var { answer } = await import('math');
+    return answer;
+}
+```
+
+The returned Promise resolves synchronously (module loading is synchronous in DScript). If the module cannot be found, the Promise is rejected with an error message.
+
+Module caching applies: calling `import('same-path')` twice invokes the `ModuleLoader` only once.
+
 ## import.meta (ES2020)
 
 Inside any module (required or top-level), `import.meta` provides context about the currently executing module:
