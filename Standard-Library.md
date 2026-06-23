@@ -732,21 +732,38 @@ ref.deref().x;      // 1
 ## Date
 
 ```js
-var now  = new Date();
-var d    = new Date(2024, 0, 15);  // Jan 15 2024
+// Constructors
+new Date()                         // current time
+new Date(1704067200000)            // from Unix ms
+new Date('2024-01-01T00:00:00Z')   // from ISO-8601 string
+new Date(2024, 0, 15)              // local: year, month (0-based), day, …
+new Date('bad')                    // invalid date — getTime() returns NaN
 
-d.getFullYear()      // 2024
-d.getMonth()         // 0 (January)
-d.getDate()          // 15
-d.getDay()           // day of week (0=Sun)
-d.getHours()         d.getMinutes()   d.getSeconds()
-d.getMilliseconds()  d.getTime()      // ms since epoch
+// Static methods
+Date.now()                         // current Unix ms
+Date.parse('2024-01-01T00:00:00Z') // parse string → ms, or NaN
+Date.UTC(2024, 0, 1)               // UTC ms for year/month/day/…
 
+// Get (local)
+d.getFullYear()   d.getMonth()      d.getDate()     d.getDay()
+d.getHours()      d.getMinutes()    d.getSeconds()  d.getMilliseconds()
+d.getTime()       d.valueOf()       d.getTimezoneOffset()
+
+// Get (UTC)
+d.getUTCFullYear()  d.getUTCMonth()  d.getUTCDate()  d.getUTCDay()
+d.getUTCHours()     d.getUTCMinutes() d.getUTCSeconds() d.getUTCMilliseconds()
+
+// Set (local)
+d.setTime(ms)
+d.setFullYear(y)   d.setMonth(m)   d.setDate(day)
+d.setHours(h)      d.setMinutes(m)  d.setSeconds(s)  d.setMilliseconds(ms)
+
+// Formatting
 d.toISOString()          // "2024-01-15T00:00:00.000Z"
-d.toLocaleDateString()
-d.toString()
-
-Date.now()           // current timestamp in ms
+d.toJSON()               // same as toISOString()
+d.toUTCString()          d.toString()
+d.toDateString()         d.toTimeString()
+d.toLocaleDateString()   d.toLocaleTimeString()   d.toLocaleString()
 ```
 
 ---
