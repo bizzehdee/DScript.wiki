@@ -200,6 +200,24 @@ class Circle extends Shape {
 }
 ```
 
+### Static initialisation blocks (ES2022)
+
+`static { ... }` runs once when the class is defined. `this` refers to the class constructor, making it easy to set static properties or call static methods:
+
+```js
+class Config {
+    static defaultPort() { return 8080; }
+    static {
+        this.port = this.defaultPort();
+        this.host = "localhost";
+    }
+}
+Config.port;   // 8080
+Config.host;   // "localhost"
+```
+
+Multiple blocks are allowed and run in source order. The block runs before any instance can be created.
+
 ## Destructuring
 
 ```js
