@@ -156,6 +156,111 @@ typeof 42n         // "bigint"
 
 ---
 
+## Proxy (ES2015)
+
+Built into the engine (no `DScript.Extras` required).
+
+`new Proxy(target, handler)` wraps any object or function and intercepts fundamental operations via trap functions on the handler:
+
+| Trap | Triggered by |
+|---|---|
+| `get(target, key, receiver)` | `proxy.key`, `proxy[key]` |
+| `set(target, key, value, receiver)` | `proxy.key = v`, `proxy[key] = v` |
+| `has(target, key)` | `key in proxy` |
+| `deleteProperty(target, key)` | `delete proxy.key` |
+| `apply(target, thisArg, argsList)` | `proxy(…)` (function proxy) |
+| `construct(target, argsList, newTarget)` | `new proxy(…)` |
+| `ownKeys(target)` | `for (var k in proxy)` |
+
+```js
+// Log all property reads
+var handler = {
+    get: function(target, key) {
+        console.log('get', key);
+        return target[key];
+    }
+};
+var proxy = new Proxy({ x: 1 }, handler);
+proxy.x;   // logs "get x", returns 1
+
+// Virtualise properties that don't exist on the target
+var virtual = new Proxy({}, {
+    get: function(target, key) { return key.length; }
+});
+virtual.hello;  // 5
+
+// Intercept function calls
+var fnProxy = new Proxy(function(x) { return x; }, {
+    apply: function(target, thisArg, args) { return args[0] * 2; }
+});
+fnProxy(21);   // 42
+```
+
+### Proxy.revocable(target, handler)
+
+Returns `{ proxy, revoke }`. Calling `revoke()` permanently disables the proxy.
+
+```js
+var r = Proxy.revocable({ x: 5 }, {});
+var proxy = r.proxy;
+proxy.x;      // 5
+r.revoke();
+proxy.x;      // undefined (target nulled)
+```
+
+---
+
+## Reflect (ES2015)
+
+Built into the engine (no `DScript.Extras` required).
+
+`Reflect` is a plain object that mirrors the fundamental object operations as named functions. All methods correspond to a Proxy trap of the same name.
+
+```js
+// Reflect.apply(fn, thisArg, argsList)
+Reflect.apply(Math.max, null, [1, 2, 3]);  // 3
+
+// Reflect.construct(ctor, argsList)
+function Point(x, y) { this.x = x; this.y = y; }
+var p = Reflect.construct(Point, [3, 4]);
+p.x;  // 3
+
+// Reflect.get(target, key)
+var obj = { a: 1 };
+Reflect.get(obj, 'a');  // 1
+
+// Reflect.set(target, key, value)
+Reflect.set(obj, 'b', 2);
+obj.b;  // 2
+
+// Reflect.has(target, key)
+Reflect.has(obj, 'a');  // true
+
+// Reflect.deleteProperty(target, key)
+Reflect.deleteProperty(obj, 'a');
+Reflect.has(obj, 'a');  // false
+
+// Reflect.ownKeys(target) — own property names as array
+Reflect.ownKeys({ x: 1, y: 2 });  // ["x", "y"]
+
+// Reflect.defineProperty(target, key, descriptor)
+Reflect.defineProperty(obj, 'z', { value: 99 });
+obj.z;  // 99
+
+// Reflect.getOwnPropertyDescriptor(target, key)
+Reflect.getOwnPropertyDescriptor(obj, 'z');  // { value: 99, writable: true, … }
+
+// Reflect.getPrototypeOf / setPrototypeOf
+var proto = { greet: function() { return 'hi'; } };
+Reflect.setPrototypeOf(obj, proto);
+Reflect.getPrototypeOf(obj) === proto;  // true
+
+// Reflect.isExtensible / preventExtensions
+Reflect.isExtensible(obj);  // true (DScript objects are always extensible)
+```
+
+---
+
 ## Global functions
 
 | Function | Description |

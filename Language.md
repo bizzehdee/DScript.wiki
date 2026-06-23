@@ -530,3 +530,28 @@ var obj = { a: 1, b: 2 };
 delete obj.a;
 "a" in obj;    // false
 ```
+
+## Proxy and Reflect (ES2015)
+
+`Proxy` wraps any object and intercepts operations like property access, assignment, `in`, `delete`, and function calls via a handler object of trap functions:
+
+```js
+var proxy = new Proxy({ x: 1 }, {
+    get: function(target, key) { return key === 'x' ? 99 : target[key]; }
+});
+proxy.x;  // 99
+```
+
+`Reflect` provides the same fundamental operations as plain functions:
+
+```js
+Reflect.get(obj, 'key');
+Reflect.set(obj, 'key', value);
+Reflect.has(obj, 'key');       // like `key in obj`
+Reflect.deleteProperty(obj, 'key');
+Reflect.apply(fn, thisArg, args);
+Reflect.construct(Ctor, args);
+Reflect.ownKeys(obj);          // array of own property names
+```
+
+Full API documentation: see [Standard Library — Proxy](Standard-Library#proxy-es2015) and [Standard Library — Reflect](Standard-Library#reflect-es2015).
