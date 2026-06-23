@@ -24,8 +24,8 @@ globalThis.y = 2;   // same as var y = 2 at the top level
 
 | Type | Example literals |
 |---|---|
-| Number (integer) | `0`, `42`, `-7`, `0xFF`, `0b1010`, `0o17` |
-| Number (float) | `3.14`, `-0.5`, `1e10` |
+| Number (integer) | `0`, `42`, `-7`, `0xFF`, `0b1010`, `0o17`, `1_000`, `0xFF_FF`, `0b1010_0001`, `0o7_7` |
+| Number (float) | `3.14`, `-0.5`, `1e10`, `1_000.5`, `1_000e2` |
 | String | `"hello"`, `'world'`, `` `template` `` |
 | Boolean | `true`, `false` (stored as `1` / `0`) |
 | Null | `null` |
@@ -33,6 +33,26 @@ globalThis.y = 2;   // same as var y = 2 at the top level
 | Object | `{ key: value }` |
 | Array | `[1, 2, 3]` |
 | Function | `function f() {}`, `x => x` |
+
+### Numeric separators (ES2021)
+
+Underscores (`_`) may be used as visual separators inside any numeric literal. They are ignored by the parser and do not affect the value.
+
+```js
+var million   = 1_000_000;      // integer
+var pi        = 3.141_592_653;  // float
+var scientific = 1_000e2;       // exponent form
+var hex       = 0xFF_FF;        // hex
+var bits      = 0b1010_0001;    // binary
+var octal     = 0o7_7;          // octal
+```
+
+**Invalid positions** (throw `SyntaxError`):
+- Immediately after a prefix (`0x_`, `0b_`, `0o_`)
+- Immediately after a decimal point (`1._5`)
+- Immediately after an exponent marker (`1e_2`)
+- At the end of a literal (`100_`)
+- Two consecutive separators (`1__000`)
 
 ## Operators
 
