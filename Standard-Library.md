@@ -520,6 +520,39 @@ Array.of(1, 2, 3)      // [1,2,3]
 
 ---
 
+## Function
+
+`Function.prototype` methods are available on all function values.
+
+```js
+function greet() { return this.name; }
+var obj = { name: 'Alice' };
+
+// call — invoke with explicit this and individual args
+greet.call(obj);              // "Alice"
+Math.max.call(null, 1, 5, 3); // 5
+
+// apply — invoke with explicit this and args as array
+greet.apply(obj);             // "Alice"
+Math.max.apply(null, [1, 5, 3]); // 5
+
+// bind — return a new function with fixed this (and optional partial args)
+var boundGreet = greet.bind(obj);
+boundGreet();                 // "Alice"
+
+function add(a, b) { return a + b; }
+var add10 = add.bind(null, 10);
+add10(5);                     // 15
+add10.name;                   // "bound add"
+add10.length;                 // 1  (original 2 minus 1 partial arg)
+
+// Chained bind — first this wins
+var boundOnce = greet.bind({ name: 'First' });
+boundOnce.bind({ name: 'Second' })(); // "First"
+```
+
+---
+
 ## Object
 
 ```js
