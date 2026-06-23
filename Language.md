@@ -683,3 +683,50 @@ Reflect.ownKeys(obj);          // array of own property names
 ```
 
 Full API documentation: see [Standard Library — Proxy](Standard-Library#proxy-es2015) and [Standard Library — Reflect](Standard-Library#reflect-es2015).
+
+## Strict mode (`"use strict"`)
+
+Place the directive at the top of a script or the first statement of a function body to opt into strict mode:
+
+```js
+"use strict";  // whole script is strict
+
+function f() {
+    "use strict";  // only this function and nested functions are strict
+}
+```
+
+Strict mode enforces several additional constraints at both compile time and runtime:
+
+### Compile-time errors
+
+| Violation | Example |
+|---|---|
+| Duplicate parameter names | `function f(a, a) {}` |
+| `eval` or `arguments` as a binding name | `var eval = 1;` |
+| `delete` applied to an identifier | `var x; delete x;` |
+| Octal integer literals | `var n = 0777;` |
+
+### Runtime errors
+
+| Violation | Error |
+|---|---|
+| Assignment to an undeclared variable | `ReferenceError` |
+| Write to a non-writable property | `TypeError` |
+| `arguments.callee` or `arguments.caller` access | `TypeError` |
+| `this` in a plain (non-method) call | `undefined` instead of the global object |
+
+### Block-scoped function declarations
+
+In strict mode, a `function` declaration inside a block `{ }` is scoped to that block rather than hoisted to the enclosing function:
+
+```js
+"use strict";
+if (true) {
+    function helper() { return 1; }
+    helper();  // works inside the block
+}
+typeof helper;  // "undefined" — not visible here
+```
+
+Without strict mode the declaration is hoisted and `helper` is visible after the block.
