@@ -188,6 +188,17 @@ function first(head, ...tail) { return head; }
 // Spread in calls
 function add3(a, b, c) { return a + b + c; }
 add3(...[1, 2, 3]);  // 6
+
+// arguments object — available in all non-arrow functions
+function sum() {
+    var total = 0;
+    for (var i = 0; i < arguments.length; i++) total += arguments[i];
+    return total;
+}
+sum(1, 2, 3);  // 6
+
+// Arrow functions do NOT have an arguments binding
+var f = () => typeof arguments;  // "undefined"
 ```
 
 ## Closures
