@@ -404,6 +404,26 @@ fetchUser(1).then(name => console.log(name));
 
 After `engine.Run(program)`, call `engine.DrainMicroTasks()` from C# to flush the microtask queue and settle all pending promises.
 
+### Top-level await (ES2022)
+
+`await` can be used at the top level of a script (outside any function). The compiler detects this automatically and runs the script body as an async function, keeping all variable declarations at the global scope:
+
+```js
+var data = await Promise.resolve({ ok: true });
+var status = data.ok ? "ready" : "failed";
+```
+
+Call `engine.DrainMicroTasks()` after `vm.Run()` to let the awaited Promises settle before reading results:
+
+```csharp
+var chunk = compiler.CompileProgram(source);  // auto-detects top-level await
+vm.Run(chunk, env);
+ScriptEngine.DrainMicroTasks();               // settle awaited Promises
+var status = engine.Root.GetParameter("status").String;
+```
+
+Variables declared with `var` are accessible at the engine root after draining, exactly as in a regular (non-async) program.
+
 ## Promises
 
 ```js
