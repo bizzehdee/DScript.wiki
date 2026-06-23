@@ -200,6 +200,56 @@ class Circle extends Shape {
 }
 ```
 
+### Private fields and methods (ES2022)
+
+Names prefixed with `#` are private to the class body. They cannot be accessed from outside the class (a compile-time error is raised if you attempt to do so).
+
+```js
+class BankAccount {
+    #balance = 0;          // private instance field with default
+
+    constructor(initial) {
+        this["#balance"] = initial;
+    }
+
+    #validate(amount) {    // private method
+        return amount > 0 && amount <= this["#balance"];
+    }
+
+    withdraw(amount) {
+        if (this["#validate"](amount)) {
+            this["#balance"] -= amount;
+            return true;
+        }
+        return false;
+    }
+
+    get balance() { return this["#balance"]; }
+}
+
+var acct = new BankAccount(100);
+acct.withdraw(30);   // true
+acct.balance;        // 70
+```
+
+Static private fields and methods are also supported:
+
+```js
+class IdGen {
+    static #next = 1;
+    static #inc() { return IdGen["#next"]++; }
+    static create() { return IdGen["#inc"](); }
+}
+IdGen.create();  // 1
+IdGen.create();  // 2
+```
+
+**Rules:**
+- `#name` declarations must appear in the class body before use.
+- Accessing `obj.#name` outside the declaring class is a compile-time error.
+- Private fields from a parent class are **not** inherited by subclasses; each class has its own private namespace.
+- Instance private field default initializers run at the start of the constructor, before the constructor body executes.
+
 ### Static initialisation blocks (ES2022)
 
 `static { ... }` runs once when the class is defined. `this` refers to the class constructor, making it easy to set static properties or call static methods:
