@@ -77,6 +77,40 @@ var msg  = `Hello, ${name}! You are ${20 + 5} years old.`;
 
 Any expression may appear inside `${}`. Nested template literals are allowed.
 
+### Tagged template literals
+
+A tag function placed immediately before a template literal receives the string segments and interpolated values as separate arguments:
+
+```js
+function tag(strings, ...values) {
+    // strings[i]     — cooked segment i (escape sequences processed)
+    // strings.raw[i] — raw segment i    (escape sequences preserved as-is)
+    var result = "";
+    for (var i = 0; i < strings.length; i++) {
+        result += strings[i];
+        if (i < values.length) result += values[i];
+    }
+    return result;
+}
+
+var n = 42;
+var r = tag`value\tis\t${n}`;
+// strings[0] === "value\tis\t"  (tab chars)
+// strings.raw[0] === "value\\tis\\t"
+// values[0] === 42
+```
+
+`String.raw` is a built-in tag that returns the raw string content (escape sequences are not processed):
+
+```js
+var path = String.raw`C:\Users\alice\notes.txt`;
+// => "C:\\Users\\alice\\notes.txt"
+
+var name = "World";
+var s = String.raw`Hello\n${name}!`;
+// => "Hello\\nWorld!"
+```
+
 ## Objects
 
 ```js

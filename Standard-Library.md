@@ -454,6 +454,7 @@ s.at(-1)                    // "!"
 
 String.fromCharCode(72, 101, 108) // "Hel"
 String.fromCodePoint(128512)      // emoji 😀
+String.raw`C:\Users\alice`        // "C:\\Users\\alice" — no escape processing
 ```
 
 ---
