@@ -87,6 +87,24 @@ var greet = require("greeter");
 greet("Alice");  // "Hello, Alice!"
 ```
 
+## import.meta (ES2020)
+
+Inside any module (required or top-level), `import.meta` provides context about the currently executing module:
+
+```js
+import.meta.url       // same as __filename: the resolved module path
+import.meta.filename  // same as __filename
+import.meta.dirname   // same as __dirname: directory containing the module
+```
+
+```js
+// Inside lib/math.ds:
+console.log(import.meta.url);      // "lib/math.ds"
+console.log(import.meta.dirname);  // "lib"
+```
+
+When running code that was not loaded via the module loader (e.g. the top-level script passed directly to the engine), `import.meta.url` and `import.meta.dirname` are empty strings.
+
 ## Module caching
 
 Every resolved path is compiled and executed exactly once. Subsequent `require()` calls return the cached `module.exports` object without re-running the module body. This means module-level side effects (logging, registering listeners, etc.) only happen once.
