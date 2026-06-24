@@ -84,3 +84,75 @@ config.Add(3, 4);  // 7
 - `SetGlobal` uses reflection at call time. For performance-critical paths, consider writing a typed native function with `AddNative` instead.
 - `[ScriptWritable]` without `[ScriptVisible]` has no effect — the property is not exposed at all.
 - Static methods are not currently supported via `SetGlobal`; use `AddNative` for those.
+
+---
+
+# Host Event System
+
+`ScriptEngine.RaiseEvent` lets the host application fire named events into a running script. Scripts subscribe using the global `on` / `once` / `off` functions registered by `EngineFunctionLoader.RegisterFunctions`.
+
+This is the primary mechanism for building an application that uses DScript as a scripting host: run the script once to register handlers, then fire events from C# whenever the application state changes.
+
+## Setup
+
+Call `EngineFunctionLoader.RegisterFunctions` before running any script. This automatically creates the global host-event emitter and registers the global event helpers.
+
+```csharp
+var engine = new ScriptEngine();
+new EngineFunctionLoader().RegisterFunctions(engine);
+
+// Run the script once — it registers handlers and returns
+engine.Run(ScriptEngine.Compile(File.ReadAllText("game.ds")));
+
+// Later, raise events from application code
+engine.RaiseEvent("playerDied", new ScriptVar("Alice"), new ScriptVar(3));
+engine.RaiseEvent("levelCompleted", new ScriptVar(7));
+```
+
+## Script-side API
+
+| Function | Description |
+|---|---|
+| `on(event, fn)` | Register a persistent listener for `event` |
+| `once(event, fn)` | Register a one-shot listener (auto-removed after first fire) |
+| `off(event, fn)` | Unregister a previously registered listener |
+| `removeAllListeners(event?)` | Remove all listeners for `event`, or all listeners if omitted |
+
+```js
+// game.ds
+on('playerDied', function(name, lives) {
+    console.log(name + ' died, ' + lives + ' lives left');
+    if (lives === 0) on('gameOver', handleGameOver);
+});
+
+once('levelCompleted', function(level) {
+    console.log('Level ' + level + ' complete!');
+    // this handler is automatically removed after firing once
+});
+
+function handleGameOver() {
+    console.log('Game over!');
+}
+```
+
+## C# API
+
+### `ScriptEngine.RaiseEvent(string name, params ScriptVar[] args)`
+
+Fires `name`, invoking all matching `on` / `once` handlers in registration order. `once` handlers are removed before being called (so re-registration inside a handler is safe). After all handlers run, the Promise microtask queue is drained, so any `async` handlers that resolved a `Promise` will have their `.then` callbacks executed.
+
+If no handler is registered for `name`, the call is a no-op.
+
+### `ScriptEngine.HostEventDispatch`
+
+The `Action<string, ScriptVar[]>` delegate that `RaiseEvent` calls. Set automatically by `RegisterFunctions`. You can replace it with a custom implementation if you need different dispatch semantics.
+
+## Advanced: accessing the emitter from script
+
+The backing emitter is exposed as `__hostEmitter__` on the global scope. Scripts can use it directly if they need features like `.listenerCount()` or `.listeners()`:
+
+```js
+console.log(__hostEmitter__.listenerCount('playerDied')); // 1
+```
+
+The global `on` / `off` / `once` / `removeAllListeners` functions operate on the same underlying emitter, so mixing both styles is safe.
