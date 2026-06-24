@@ -17,6 +17,7 @@ DScript is an open-source, object-oriented, JavaScript-like scripting language i
 | [Debugger](Debugger) | Step debugger and breakpoint API |
 | [Profiler](Profiler) | CPU profiling with V8-compatible `.cpuprofile` output |
 | [Bytecode](Bytecode) | Compiling, serialising, and reloading bytecode |
+| [JIT](JIT) | Optional JIT compilation of hot chunks; Reflection.Emit and no-reflection back-ends |
 
 ## Quick start
 
