@@ -41,9 +41,13 @@ The Reflection.Emit back-end compiles in tiers, picking the fastest applicable o
 | Speculative unboxed **double** | likewise, for floating-point arithmetic (`+ - * /`) | flows raw `double` |
 | Conservative (boxed) | everything else it can compile (straight-line code, variable/constant reads, arithmetic, property reads, plain calls) | mirrors the interpreter's operand semantics exactly |
 
-Functions containing control flow (loops, branches), assignments, `try`/`catch`,
-generators, async, tail/method calls, or other unsupported constructs are simply
-**declined** and keep running on the interpreter.
+The conservative tier also compiles **control flow** (`if`/`else`, `while`, `for`),
+**local variables and assignments**, **property reads/writes**, and **calls** — and
+**inlines** small pure-parameter leaf helpers at monomorphic call sites (no per-call
+frame allocation). Functions containing `try`/`catch`, generators, async,
+short-circuit (`&&`/`||`/`??`) or `for..of`, block-scoped `let`/`const`, object/array
+literals, or tail/method calls are still **declined** and keep running on the
+interpreter. (The closure back-end additionally declines all control flow.)
 
 ### Deoptimization
 
