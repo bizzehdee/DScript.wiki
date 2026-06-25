@@ -357,8 +357,12 @@ pr.resolvedOptions();  // { locale, type: "cardinal" }
 
 ## console
 
+`console.log` / `.error` / `.warn` / `.info` / `.debug` are variadic — multiple
+arguments are printed space-separated.
+
 ```js
 console.log("hello");
+console.log("Checksum:", 12345);   // "Checksum:" 12345
 console.error("oops");
 console.warn("careful");
 console.info("fyi");
