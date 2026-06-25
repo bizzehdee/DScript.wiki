@@ -148,6 +148,12 @@ BigInt(42n);       // 42n  (identity)
 
 // typeof
 typeof 42n         // "bigint"
+
+// Prototype methods (resolve on BigInt primitives)
+(255n).toString()      // "255"
+(255n).toString(16)    // "ff"   — any radix 2..36
+(35n).toString(36)     // "z"
+(42n).valueOf()        // 42n
 ```
 
 **Restrictions:**
