@@ -26,6 +26,14 @@ engine.Run(ScriptEngine.Compile(@"
 Disable it again with `JitRegistry.Clear()`. The JIT and interpreter coexist —
 you choose which operates, and you can switch at runtime.
 
+### Background compilation (opt-in)
+
+By default a hot chunk is compiled synchronously the moment it crosses the
+threshold. Set `JitRegistry.BackgroundCompilation = true` to compile hot chunks on a
+worker thread instead: the chunk keeps running interpreted until the worker publishes
+its compiled delegate, so the compile never stalls execution. Results are identical
+either way; only the timing of when compiled code takes over differs.
+
 ## How it works
 
 A chunk is compiled once it becomes **hot** — `JitThresholds.InvocationThreshold`
