@@ -76,6 +76,18 @@ var engine = new ScriptEngine { EnableOptimizer = false };
 engine.Execute("var x = 2 + 3 * 4;"); // compiled without constant folding
 ```
 
+### MaxCallStackDepth
+
+Bounds nested script-function recursion (default `10000`). Exceeding it throws a
+catchable `"Maximum call stack size exceeded"` error instead of letting the native
+.NET stack overflow (which would crash the process). Tail calls are trampolined
+and don't count toward the depth. See [Resource Limits](Resource-Limits) for
+details.
+
+```csharp
+var engine = new ScriptEngine { MaxCallStackDepth = 5000 };
+```
+
 ## Reading variables
 
 After execution, global variables are accessible via `engine.Root`:

@@ -43,6 +43,24 @@ catch (ScriptTimeoutException ex)
 }
 ```
 
+## Call-stack depth
+
+Deeply or infinitely recursive scripts are bounded by `MaxCallStackDepth` so they
+throw a catchable `"Maximum call stack size exceeded"` error rather than
+overflowing the native .NET stack — which is uncatchable and would crash the
+process.
+
+```csharp
+engine.MaxCallStackDepth = 5000;   // default is 10000
+```
+
+Top-level execution runs on a large (256&nbsp;MB) stack, so the default 10000
+sits well below the real overflow point with room for the error to unwind. Tail
+calls are trampolined and do **not** count toward the depth, so tail-recursive
+loops are unbounded. The error is reported to the host (e.g. caught by the REPL,
+which keeps running); like DScript's other internal errors it is not catchable by
+a script-level `try/catch`.
+
 ## Resetting limits
 
 Call the setters again to update the limits, or pass `TimeSpan.Zero` / `0` to disable them:
