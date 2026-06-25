@@ -62,6 +62,20 @@ var link = engine.EvalComplex("2 + 2");
 Console.WriteLine(link.Var.Int); // 4
 ```
 
+### EnableOptimizer
+
+Controls whether the bytecode optimiser runs when the engine compiles source
+(constant folding, dead-code elimination, super-instruction fusion, narrow
+encoding). It is `true` by default and is honoured by `Execute`, `EvalComplex`,
+and module compilation. Set it to `false` to compile straight, unoptimised
+bytecode — handy for inspecting or debugging codegen. Results are identical
+either way; only the emitted bytecode differs.
+
+```csharp
+var engine = new ScriptEngine { EnableOptimizer = false };
+engine.Execute("var x = 2 + 3 * 4;"); // compiled without constant folding
+```
+
 ## Reading variables
 
 After execution, global variables are accessible via `engine.Root`:

@@ -46,8 +46,36 @@ This means you can omit the trailing semicolon when typing expressions you want 
 | Command | Description |
 |---|---|
 | `.help` | Show the list of REPL commands |
+| `.options` | Show the current REPL options |
+| `.options jit <value>` | Select the JIT back-end: `on`/`reflection`, `closure`, or `off` |
+| `.options optimisation <value>` | Toggle the compiler's bytecode optimiser: `on` or `off` |
 | `.exit` or `.quit` | End the session |
 | Ctrl-C or Ctrl-D | End the session (EOF) |
+
+## Compilation options
+
+The REPL exposes two tunables via `.options`:
+
+- **`jit`** — which JIT compiler (if any) compiles hot functions. Unlike a plain
+  embedded `ScriptEngine` (where the JIT is opt-in and off by default), the REPL
+  enables the **reflection-emit** back-end by default so hot functions tier up as
+  you iterate. Switch to the portable **closure-threaded** back-end with
+  `.options jit closure`, or turn it off entirely with `.options jit off`.
+- **`optimisation`** — the bytecode optimiser (constant folding, dead-code
+  elimination, super-instruction fusion, narrow encoding), **on by default**. Turn
+  it off with `.options optimisation off` to compile straight, unoptimised
+  bytecode (useful for inspecting or debugging codegen). Results are identical
+  either way; only the emitted bytecode differs.
+
+```
+> .options
+  jit          = on (reflection-emit back-end)
+  optimisation = on
+> .options jit closure
+jit: on (closure-threaded back-end) — hot functions will tier up
+> .options optimisation off
+optimisation: off
+```
 
 ## Standard library
 
