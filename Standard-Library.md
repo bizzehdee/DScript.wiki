@@ -12,6 +12,108 @@ See [Permissions](Permissions) for the full list of flags.
 
 ---
 
+## ArrayBuffer
+
+```js
+var buf = new ArrayBuffer(16);   // 16 zero-initialised bytes
+buf.byteLength;                  // → 16
+var copy = buf.slice(4, 12);     // new 8-byte ArrayBuffer
+ArrayBuffer.isView(new Int32Array(buf)); // → true
+```
+
+---
+
+## Typed Arrays
+
+All eleven typed array types are available: `Int8Array`, `Uint8Array`, `Uint8ClampedArray`, `Int16Array`, `Uint16Array`, `Int32Array`, `Uint32Array`, `Float32Array`, `Float64Array`, `BigInt64Array`, `BigUint64Array`.
+
+```js
+// From a length (zero-filled)
+var a = new Float64Array(4);
+a[0] = 1.5;
+a[1] = 2.5;
+a.length;           // → 4
+a.byteLength;       // → 32
+a.byteOffset;       // → 0
+a.BYTES_PER_ELEMENT; // → 8
+Float64Array.BYTES_PER_ELEMENT; // → 8  (static)
+
+// From an ArrayBuffer (shared storage)
+var buf = new ArrayBuffer(16);
+var f64 = new Float64Array(buf);   // two elements
+var i32 = new Int32Array(buf);     // four elements — same bytes
+f64[0] = 1.5;
+// i32[0] and i32[1] now reflect the same bytes as f64[0]
+
+// From an array-like
+var b = new Int32Array([10, 20, 30]);
+b[1];  // → 20
+
+// From a typed array (copy)
+var c = new Float64Array(a);
+
+// Methods (shared by all typed array subtypes)
+a.forEach(fn)            // iterate with callback(value, index)
+a.map(fn)                // returns new TypedArray of same kind
+a.filter(fn)             // returns new TypedArray of same kind
+a.find(fn)               // first element where fn returns true
+a.findIndex(fn)          // index of first match, or -1
+a.indexOf(val)           // index of first exact match, or -1
+a.includes(val)          // true/false
+a.every(fn) / a.some(fn)
+a.reduce(fn, initial)
+a.fill(value, start?, end?)
+a.set(array, offset?)    // copy from array or TypedArray
+a.subarray(begin?, end?) // view into same buffer (no copy)
+a.slice(begin?, end?)    // copy into new TypedArray
+a.join(sep?)             // like Array.join
+a.reverse()              // in-place
+a.copyWithin(target, start, end?)
+a.keys() / a.values() / a.entries()
+```
+
+---
+
+## DataView
+
+Provides explicit endian-controlled access to an `ArrayBuffer`.
+
+```js
+var buf = new ArrayBuffer(16);
+var dv = new DataView(buf);
+// or: new DataView(buf, byteOffset, byteLength)
+
+dv.byteOffset;   // → 0
+dv.byteLength;   // → 16
+dv.buffer;       // → the ArrayBuffer
+
+// Readers — second arg is littleEndian (default false = big-endian)
+dv.getInt8(0)
+dv.getUint8(0)
+dv.getInt16(0, true)   // little-endian
+dv.getUint16(0)
+dv.getInt32(0, true)
+dv.getUint32(0)
+dv.getFloat32(0, true)
+dv.getFloat64(0, true)
+dv.getBigInt64(0)
+dv.getBigUint64(0)
+
+// Writers
+dv.setInt8(0, 42)
+dv.setUint8(0, 255)
+dv.setInt16(0, -1, true)
+dv.setUint16(0, 0xABCD)
+dv.setInt32(0, 0x7FFFFFFF, true)
+dv.setUint32(0, 0xDEADBEEF)
+dv.setFloat32(0, 1.5, true)
+dv.setFloat64(0, 3.14159, true)
+dv.setBigInt64(0, 9007199254740992n)
+dv.setBigUint64(0, 18446744073709551615n)
+```
+
+---
+
 ## Promise
 
 Built into the engine (no `DScript.Extras` required).
