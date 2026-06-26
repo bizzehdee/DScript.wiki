@@ -111,6 +111,32 @@ var s = String.raw`Hello\n${name}!`;
 // => "Hello\\nWorld!"
 ```
 
+## String escape sequences
+
+String literals (`"..."` and `'...'`) support the following escape sequences:
+
+| Escape | Meaning |
+|---|---|
+| `\n` | Newline (LF) |
+| `\r` | Carriage return |
+| `\t` | Tab |
+| `\\` | Backslash |
+| `\'` | Single quote |
+| `\"` | Double quote |
+| `\0` | Null character |
+| `\xHH` | Hex escape — one byte (U+00–U+FF) |
+| `\uXXXX` | Unicode escape — exactly 4 hex digits (BMP, U+0000–U+FFFF) |
+| `\u{X…}` | Unicode code point escape — 1–6 hex digits, any Unicode code point (ES2015+) |
+
+```js
+var tick   = "✓";       // ✓
+var A      = "A";       // A
+var emoji  = "\u{1F600}";    // 😀  (astral plane — two UTF-16 code units)
+var hello  = "\u{48}\u{65}\u{6C}\u{6C}\u{6F}";  // Hello
+```
+
+The `\u{...}` form accepts code points above U+FFFF; DScript emits the corresponding UTF-16 surrogate pair automatically.
+
 ## Objects
 
 ```js
