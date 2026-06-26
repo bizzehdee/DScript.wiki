@@ -70,8 +70,18 @@ loop header, abandoning the interpreter frame mid-flight. Live state is shared t
 the environment (locals live there as named bindings), and because a structured
 loop's operand stack is empty at its back-edge, nothing else needs migrating. The
 rest of the function — the remaining iterations and everything after the loop — then
-runs compiled. OSR is declined for loops inside block scopes (`EnterBlock`), where the
-resume environment cannot be reconstructed safely; those keep interpreting.
+runs compiled. Resuming *inside* a block entered before the loop is fine (the live
+block environment is handed in); OSR only declines a region that would leave a block
+it did not enter.
+
+When the resumed loop is integer arithmetic, OSR uses an **unboxed-long loop tier**:
+scalar variables become CLR `long` registers (no per-iteration environment lookup or
+boxing), monomorphic integer-leaf calls are inlined as raw `long` arithmetic, and
+values are written back to the environment only at each function exit. An entry guard
+checks each register is really an integer and otherwise hands off to the boxed
+conservative entry, so the fast tier is correct even when reused across frames with
+different types. Integer-valued double constants (e.g. a loop bound `1e7`) are admitted
+as longs. This is what turns a hot counting loop into essentially native `long` code.
 
 ### Deoptimization
 
