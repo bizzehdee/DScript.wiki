@@ -50,12 +50,28 @@ The Reflection.Emit back-end compiles in tiers, picking the fastest applicable o
 | Conservative (boxed) | everything else it can compile (straight-line code, variable/constant reads, arithmetic, property reads, plain calls) | mirrors the interpreter's operand semantics exactly |
 
 The conservative tier also compiles **control flow** (`if`/`else`, `while`, `for`),
-**local variables and assignments**, **property reads/writes**, and **calls** — and
-**inlines** small pure-parameter leaf helpers at monomorphic call sites (no per-call
-frame allocation). Functions containing `try`/`catch`, generators, async,
+**local variables and assignments**, **property reads/writes**, **calls**, and
+**nested function declarations / closures** (`function f(){…}` capturing the enclosing
+scope) — and **inlines** small pure-parameter leaf helpers at monomorphic call sites
+(no per-call frame allocation). Functions containing `try`/`catch`, generators, async,
 short-circuit (`&&`/`||`/`??`) or `for..of`, block-scoped `let`/`const`, object/array
 literals, or tail/method calls are still **declined** and keep running on the
 interpreter. (The closure back-end additionally declines all control flow.)
+
+### On-stack replacement (OSR)
+
+Tier-up normally happens when a function is *entered*, so a long-running loop inside
+a function that is only ever called **once** (a script's top-level loop, a one-shot
+worker) would never get compiled — by the time the loop is hot, the single entry has
+long since passed. **On-stack replacement** closes that gap: when a loop crosses
+`JitThresholds.OsrBackEdgeThreshold` (10000) back-edges *within a still-running
+frame*, the VM compiles the chunk and transfers control into the compiled code at the
+loop header, abandoning the interpreter frame mid-flight. Live state is shared through
+the environment (locals live there as named bindings), and because a structured
+loop's operand stack is empty at its back-edge, nothing else needs migrating. The
+rest of the function — the remaining iterations and everything after the loop — then
+runs compiled. OSR is declined for loops inside block scopes (`EnterBlock`), where the
+resume environment cannot be reconstructed safely; those keep interpreting.
 
 ### Deoptimization
 
