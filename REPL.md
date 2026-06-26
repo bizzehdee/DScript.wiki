@@ -94,6 +94,22 @@ All globals survive across inputs within a single session. You can build up a sc
 610
 ```
 
+## Async / await and Promises
+
+The REPL drains the microtask queue after every input, so Promise callbacks and `async` function continuations fire immediately:
+
+```
+> Promise.resolve(42).then(v => console.log('got', v))
+got 42
+[object Object]
+> async function delay(ms) { await new Promise(r => setTimeout(r, ms)); return 'done' }
+> delay(0).then(console.log)
+done
+[object Object]
+```
+
+The `[object Object]` on the second line is the return value of the `.then()` call (a new Promise) being echoed by the expression evaluator. It does not indicate an error.
+
 ## Error handling
 
 Errors are caught and printed to `stderr` without ending the session:

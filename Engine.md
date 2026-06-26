@@ -129,6 +129,42 @@ engine.Execute("console.log(add(3, 4));"); // 7
 
 The first argument is a function signature string — the parameter names declared here are how values are retrieved inside the callback. `userData` is the third argument passed to `AddNative` and is forwarded to every invocation.
 
+## Async / await and microtasks
+
+DScript's Promise and `async`/`await` machinery is driven by a microtask queue that must be drained explicitly from the host. After any `Execute` or `Run` call that may schedule microtasks (Promises, `.then` chains, `async` functions), call:
+
+```csharp
+ScriptEngine.DrainMicroTasks();
+```
+
+`DrainMicroTasks` is a static method; it flushes all pending microtasks across every active engine until the queue is empty.
+
+### Why is it explicit?
+
+DScript is embeddable: it runs inside your event loop, not the other way around. Calling `DrainMicroTasks` automatically after every `Execute` call would prevent you from batching multiple script executions before settling promises. By making it explicit you control exactly when async continuations run.
+
+### Typical usage
+
+```csharp
+engine.Execute(@"
+    async function main() {
+        const value = await Promise.resolve(42);
+        console.log('resolved:', value);
+    }
+    main();
+");
+ScriptEngine.DrainMicroTasks();  // prints 'resolved: 42'
+```
+
+```csharp
+engine.Execute("Promise.resolve(123).then(x => console.log('✓ Promise', x));");
+ScriptEngine.DrainMicroTasks();  // prints '✓ Promise 123'
+```
+
+### CLI behaviour
+
+The `dscript <script.ds>` runner calls `DrainMicroTasks()` automatically after the script finishes, so Promise callbacks and `async` continuations always run before the process exits. You do not need to do anything special in script code.
+
 ## State serialisation
 
 Save all script-side variables to a byte array and restore them later on a fresh engine (natives must be re-registered first):

@@ -526,17 +526,16 @@ async function fetchUser(id) {
 
 fetchUser(1).then(name => console.log(name));
 
-// Async arrow functions
+// Async arrow functions — parenthesised or single-parameter shorthand
 const fetchName = async (id) => {
     var data = await loadFromDb(id);
     return data.name;
 };
 
-// Single-parameter shorthand
 const delay = async ms => new Promise(resolve => setTimeout(resolve, ms));
 ```
 
-After `engine.Run(program)`, call `engine.DrainMicroTasks()` from C# to flush the microtask queue and settle all pending promises.
+After `engine.Run(program)` (or `engine.Execute()`), call `ScriptEngine.DrainMicroTasks()` from C# to flush the microtask queue and settle all pending Promises. Without it, `.then` callbacks never fire. The `dscript` CLI calls it automatically; see [Engine — Async / await and microtasks](Engine#async--await-and-microtasks).
 
 ### Top-level await (ES2022)
 
