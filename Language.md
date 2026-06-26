@@ -431,6 +431,10 @@ for (var key in obj) { console.log(key); }
 // for...of — iterable values (arrays, generators, …)
 for (var val of [1, 2, 3]) { console.log(val); }
 
+// for...of with destructuring
+for (const [key, value] of map) { console.log(key, value); }
+for (const { name, age } of users) { console.log(name, age); }
+
 // switch — no fallthrough; default may appear anywhere
 switch (x) {
     case 1:  ...; break;
@@ -521,6 +525,15 @@ async function fetchUser(id) {
 }
 
 fetchUser(1).then(name => console.log(name));
+
+// Async arrow functions
+const fetchName = async (id) => {
+    var data = await loadFromDb(id);
+    return data.name;
+};
+
+// Single-parameter shorthand
+const delay = async ms => new Promise(resolve => setTimeout(resolve, ms));
 ```
 
 After `engine.Run(program)`, call `engine.DrainMicroTasks()` from C# to flush the microtask queue and settle all pending promises.
