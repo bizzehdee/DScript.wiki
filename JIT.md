@@ -56,7 +56,13 @@ scope) — and **inlines** small pure-parameter leaf helpers at monomorphic call
 (no per-call frame allocation). Functions containing `try`/`catch`, generators, async,
 short-circuit (`&&`/`||`/`??`) or `for..of`, block-scoped `let`/`const`, object/array
 literals, or tail/method calls are still **declined** and keep running on the
-interpreter. (The closure back-end additionally declines all control flow.)
+interpreter.
+
+The closure back-end (see *Choosing a back-end* below) compiles the same control
+flow, plain calls, **method calls** (with monomorphic method-body inlining), and
+nested function declarations, and carries its own unboxed long-register loop tier
+(described next) — so on NativeAOT, where the Reflection.Emit tiers are unavailable,
+hot integer loops still run as raw `long` code.
 
 ### On-stack replacement (OSR)
 
@@ -74,14 +80,23 @@ runs compiled. Resuming *inside* a block entered before the loop is fine (the li
 block environment is handed in); OSR only declines a region that would leave a block
 it did not enter.
 
-When the resumed loop is integer arithmetic, OSR uses an **unboxed-long loop tier**:
-scalar variables become CLR `long` registers (no per-iteration environment lookup or
-boxing), monomorphic integer-leaf calls are inlined as raw `long` arithmetic, and
-values are written back to the environment only at each function exit. An entry guard
-checks each register is really an integer and otherwise hands off to the boxed
-conservative entry, so the fast tier is correct even when reused across frames with
-different types. Integer-valued double constants (e.g. a loop bound `1e7`) are admitted
-as longs. This is what turns a hot counting loop into essentially native `long` code.
+When the resumed loop is integer arithmetic, OSR uses an **unboxed-long loop tier**
+(present in **both** back-ends — it is the only unboxing path the closure back-end
+has, and the main reason a NativeAOT build stays fast on hot loops): scalar variables
+become CLR `long` registers (no per-iteration environment lookup or boxing),
+monomorphic integer-leaf calls are inlined as raw `long` arithmetic, and values are
+written back to the environment only at each function exit. An entry guard checks each
+register is really an integer and otherwise hands off to the boxed conservative entry,
+so the fast tier is correct even when reused across frames with different types.
+
+The inlined leaf may be a free/global helper (re-checked by identity at entry) **or a
+function declared inside the looping function itself** — the latter is resolved from
+its compiled body at compile time, since each call creates a fresh closure instance
+but the pure body is identical across them. Integer-valued double constants (e.g. a
+loop bound `1e7`) are admitted as longs, and block scopes introduced by `let`/`const`
+are transparent to the register frame (their locals are flat positional slots). This
+is what turns a hot counting-or-calling loop — including the common
+`for (let i = 0; i < 1e7; i++) s += f(i)` shape — into essentially native `long` code.
 
 ### Deoptimization
 
@@ -107,7 +122,7 @@ The JIT is pluggable through the `IJitCompiler` interface, and two back-ends shi
 | Back-end | Mechanism | Performance | Portability |
 |---|---|---|---|
 | `ReflectionEmitJitCompiler` | emits CIL via `System.Reflection.Emit` (the tiered compiler above) | highest | all CoreCLR platforms; **not** NativeAOT |
-| `ClosureThreadedJitCompiler` | composes a tree of C# closures — **no** reflection, **no** runtime code generation | more modest (values stay boxed) | fully portable, **NativeAOT-safe** |
+| `ClosureThreadedJitCompiler` | composes a tree of C# closures — **no** reflection, **no** runtime code generation | more modest in general (values stay boxed), but hot integer loops reach the unboxed long-register tier above | fully portable, **NativeAOT-safe** |
 
 ```csharp
 JitRegistry.Register(new ClosureThreadedJitCompiler()); // no-reflection, AOT-safe
